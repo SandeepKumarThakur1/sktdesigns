@@ -8,7 +8,7 @@ export const dayIST = (ts = Date.now()) => new Date(ts + 5.5 * 3600e3).toISOStri
 
 export const emptyDay = () => ({
   pv: 0, apv: 0, uv: {}, nv: 0, sess: {},
-  pages: {}, refs: {}, countries: {}, devices: {}, browsers: {}, sources: {},
+  pages: {}, hosts: {}, refs: {}, countries: {}, devices: {}, browsers: {}, sources: {},
   consent: { accepted: 0, rejected: 0, custom: 0 },
   chat: { open: 0, msg: 0, unanswered: 0 }, leads: 0,
   dur: { s: 0, n: 0 }, unans: []
@@ -40,7 +40,9 @@ export async function updateDay(mutate, day = dayIST()) {
   }
 }
 
+export const cors = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, GET, OPTIONS", "access-control-allow-headers": "content-type, authorization" };
 export const json = (o, status = 200) =>
-  new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...cors } });
+export const preflight = () => new Response(null, { status: 204, headers: cors });
 
 export const isBot = ua => /bot|crawl|spider|slurp|lighthouse|headless|preview|monitor|curl|wget|python/i.test(ua || "");
