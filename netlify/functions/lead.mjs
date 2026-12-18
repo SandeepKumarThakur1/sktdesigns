@@ -1,9 +1,10 @@
 // POST /api/lead — project briefs sent from the chatbot.
-import { store, updateDay, json, isBot } from "../lib/agg.mjs";
+import { store, updateDay, json, isBot, preflight } from "../lib/agg.mjs";
 
 const clean = (v, n = 200) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
 
 export default async (req, context) => {
+  if (req.method === "OPTIONS") return preflight();
   if (req.method !== "POST") return json({ ok: false }, 405);
   if (isBot(req.headers.get("user-agent"))) return json({ ok: true });
   let b;

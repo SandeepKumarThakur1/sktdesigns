@@ -19,7 +19,7 @@ export default async (req) => {
   const docs = await Promise.all(dates.map(d => s.get("day/" + d, { type: "json" }).then(x => Object.assign(emptyDay(), x || {}))));
 
   const T = { pv: 0, apv: 0, nv: 0, sessions: 0, leads: 0, chatOpen: 0, chatMsg: 0, unanswered: 0, accepted: 0, rejected: 0, custom: 0, durS: 0, durN: 0 };
-  const uvAll = new Set(), maps = { pages: {}, refs: {}, countries: {}, devices: {}, browsers: {}, sources: {} };
+  const uvAll = new Set(), maps = { hosts: {}, pages: {}, refs: {}, countries: {}, devices: {}, browsers: {}, sources: {} };
   let unans = [];
   const series = docs.map((d, i) => {
     const uv = Object.keys(d.uv).length, ss = Object.keys(d.sess).length;

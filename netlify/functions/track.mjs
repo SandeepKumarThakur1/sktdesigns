@@ -1,7 +1,8 @@
 // POST /api/track — page views, cookie choices, chat events.
-import { updateDay, inc, hash, json, isBot } from "../lib/agg.mjs";
+import { updateDay, inc, hash, json, isBot, preflight } from "../lib/agg.mjs";
 
 export default async (req, context) => {
+  if (req.method === "OPTIONS") return preflight();
   if (req.method !== "POST") return json({ ok: false }, 405);
   if (isBot(req.headers.get("user-agent"))) return json({ ok: true, skipped: "bot" });
   let e;
@@ -17,6 +18,7 @@ export default async (req, context) => {
         if (!e.upgrade) {               // upgrade = same view re-sent after the visitor clicked Accept
           d.pv++; if (!consented) d.apv++;
           inc(d.pages, String(e.page || "/").slice(0, 100));
+          inc(d.hosts, String(e.host || "sktdesign.netlify.app").slice(0, 80), 1, 20);
           inc(d.refs, e.ref || "Direct");
           inc(d.countries, country, 1, 120);
           inc(d.devices, e.device);
