@@ -10,7 +10,7 @@
   var KB = {
     email: "sktdesignsofficial@gmail.com", phone: "+91 83602 01942", tel: "+918360201942", waNum: "918360201942",
     linkedin: "https://www.linkedin.com/in/sandeepkumarthakur1", behance: "https://www.behance.net/sktdesigns",
-    github: "https://github.com/SandeepKumarThakur1", resume: "/assets/Sandeep-Kumar-Web-Designer-Resume.pdf"
+    github: "https://github.com/SandeepKumarThakur1", resume: "/assets/Sandeep-Kumar-Web-Designer-Resume.pdf", resumeAts: "/assets/Sandeep-Kumar-Web-Designer-Resume-ATS.pdf"
   };
   var FALLBACK = [
     { slug: "asvayuk-technologies", title: "Asvayuk Technologies", industry: "IT Services" },
@@ -87,8 +87,8 @@
       r: function () { return (status() ? "🟢 Sandeep is <b>online now</b>." : "🌙 Sandeep is away right now (he's on IST) and replies within 1 day.") + "<div class='skt-btns'>" + a(wa("Hi Sandeep, I found you on your website and I'd like to talk about a project."), "💬 WhatsApp", "skt-b pri") + a("mailto:" + KB.email, "✉️ Email", "skt-b") + a("tel:" + KB.tel, "📞 Call", "skt-b") + "</div><small class='skt-mute'>" + KB.email + " · " + KB.phone + "</small>"; } },
     { id: "available", k: ["available", "availability", "free now", "online", "taking projects", "open for work"], n: ["Start a project", "Talk to Sandeep"],
       r: function () { return (status() ? "🟢 Yes, Sandeep is online right now" : "🌙 He's offline at the moment, but he") + " is taking new projects. Send a brief and you'll hear back within 1 day."; } },
-    { id: "resume", k: ["resume", "cv", "experience", "education", "qualification", "years"], n: ["See projects", "Talk to Sandeep"],
-      r: function () { return "Here's Sandeep's resume:<div class='skt-btns'>" + a(KB.resume, "📄 Open CV (PDF)", "skt-b pri") + "</div>"; } },
+    { id: "resume", k: ["resume", "cv", "experience", "education", "qualification", "years", "job", "worked", "nxuniq", "career", "hire full time", "full-time", "role"], n: ["See projects", "Talk to Sandeep"],
+      r: function () { return "<b>2.5+ years</b> designing and building live websites:<ul><li><b>Web Developer Executive</b>, Nxuniq · Apr 2026 – now (Bengaluru, hybrid)</li><li><b>Junior Web Designer</b>, Asvayuk Technologies · Feb 2024 – Mar 2026</li><li><b>Teaching Faculty</b>, SCI Computer Education · 2022 – 2023</li></ul>Diploma in Web Designing &amp; Development, B.A. (IGNOU, pursuing). Open to remote roles or on-site in Chandigarh Tricity.<div class='skt-btns'>" + a(KB.resume, "📄 Resume (PDF)", "skt-b pri") + a(KB.resumeAts, "ATS version", "skt-b") + "</div>"; } },
     { id: "social", k: ["linkedin", "behance", "github", "social", "pinterest", "instagram", "dribbble"], n: ["See projects"],
       r: function () { return "Find Sandeep online:<div class='skt-btns'>" + a(KB.linkedin, "LinkedIn", "skt-b") + a(KB.behance, "Behance", "skt-b") + a(KB.github, "GitHub", "skt-b") + "</div>"; } },
     { id: "where", k: ["where", "location", "based", "country", "india", "remote", "worldwide", "timezone"], n: ["Talk to Sandeep"],
