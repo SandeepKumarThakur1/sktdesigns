@@ -157,14 +157,14 @@
     flow.i++;
     if (flow.i < FLOW.length) { save(); return flowAsk(); }
     var d = flow.d; flow = null;
-    d.page = location.pathname; submitLead(d);
+    d.page = location.hostname + location.pathname; submitLead(d);
     var msg = "Hi Sandeep, I'm " + d.name + ".\nProject: " + d.type + "\nBudget: " + d.budget + "\nTimeline: " + d.timeline + (d.details ? "\nDetails: " + d.details : "") + "\nContact: " + d.contact;
     bot("✅ <b>Brief sent!</b> Thanks " + esc(d.name.split(" ")[0]) + ". Sandeep will reply within 1 day.<div class='skt-sum'><span>Project</span><b>" + esc(d.type) + "</b><span>Budget</span><b>" + esc(d.budget) + "</b><span>Timeline</span><b>" + esc(d.timeline) + "</b><span>Contact</span><b>" + esc(d.contact) + "</b></div>Want a faster reply? Send it on WhatsApp too:<div class='skt-btns'>" + a(wa(msg), "💬 Send on WhatsApp", "skt-b pri") + "</div>", ["See projects", "Thanks!"]);
     confetti();
   }
   function submitLead(d) {
     track("lead", { type: d.type, budget: d.budget });
-    try { fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d), keepalive: true }).catch(function () {}); } catch (e) {}
+    try { fetch((location.hostname === "sktdesign.netlify.app" ? "" : "https://sktdesign.netlify.app") + "/api/lead", { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(d), keepalive: true }).catch(function () {}); } catch (e) {}
     try { /* Email to Sandeep via FormSubmit (same service as the contact form) */
       fetch("https://formsubmit.co/ajax/" + KB.email, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ _subject: "New project brief from website chatbot: " + d.name, _template: "table", _captcha: "false", Name: d.name, Contact: d.contact, Project: d.type, Budget: d.budget, Timeline: d.timeline, Details: d.details || "-", Page: d.page }) }).catch(function () {});

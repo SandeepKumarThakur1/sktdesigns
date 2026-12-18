@@ -6,7 +6,8 @@
    Re-open the banner from anywhere with SKTConsent.open() */
 (function () {
   if (window.SKTConsent) return;
-  var API = "/api/track", KEY = "skt_consent", DAYS = 180;
+  var BASE = location.hostname === "sktdesign.netlify.app" ? "" : "https://sktdesign.netlify.app"; /* other hosts (Vercel) report to the Netlify backend */
+  var API = BASE + "/api/track", KEY = "skt_consent", DAYS = 180;
 
   function getCookie(n) { var m = document.cookie.match("(?:^|; )" + n + "=([^;]*)"); return m ? decodeURIComponent(m[1]) : null; }
   function setCookie(n, v, days) { document.cookie = n + "=" + encodeURIComponent(v) + "; max-age=" + days * 86400 + "; path=/; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : ""); }
@@ -26,8 +27,8 @@
     if (isBot || location.protocol === "file:") return;
     var body = JSON.stringify(payload);
     try {
-      if (beacon && navigator.sendBeacon) { navigator.sendBeacon(API, new Blob([body], { type: "application/json" })); return; }
-      fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: body, keepalive: true }).catch(function () {});
+      if (beacon && navigator.sendBeacon) { navigator.sendBeacon(API, new Blob([body], { type: "text/plain" })); return; }
+      fetch(API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: body, keepalive: true }).catch(function () {});
     } catch (e) {}
   }
 
@@ -54,7 +55,7 @@
   function pageview(upgrade) {
     if (pvSent) return; pvSent = true;
     var o = base("pageview"); if (upgrade) o.upgrade = true;
-    o.ref = refHost(); o.device = device(); o.browser = browser();
+    o.host = location.hostname; o.ref = refHost(); o.device = device(); o.browser = browser();
     if (allowed()) { o.title = document.title.slice(0, 90); o.lang = navigator.language; o.utm = utm(); }
     send(o);
   }
