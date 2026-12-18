@@ -1,7 +1,25 @@
 {
   "cleanUrls": false,
   "redirects": [
-    { "source": "/projects", "destination": "/work.html", "permanent": true },
-    { "source": "/project-details.html", "destination": "/work.html", "permanent": true }
+    {
+      "source": "/projects",
+      "destination": "/work.html",
+      "permanent": true
+    },
+    {
+      "source": "/project-details.html",
+      "destination": "/work.html",
+      "permanent": true
+    },
+    {
+      "source": "/stats",
+      "destination": "https://sktdesign.netlify.app/stats",
+      "permanent": false
+    },
+    {
+      "source": "/stats.html",
+      "destination": "https://sktdesign.netlify.app/stats",
+      "permanent": false
+    }
   ]
 }
