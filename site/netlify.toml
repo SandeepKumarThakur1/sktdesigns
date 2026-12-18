@@ -1,0 +1,18 @@
+[build]
+  publish = "."
+
+[[redirects]]
+  from = "/project-details.html"
+  to = "/work/:p.html"
+  query = {p = ":p"}
+  status = 301
+
+[[redirects]]
+  from = "/project-details.html"
+  to = "/work.html"
+  status = 301
+
+[[redirects]]
+  from = "/projects"
+  to = "/work.html"
+  status = 301
