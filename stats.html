@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site stats · SKT</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Bricolage Grotesque";src:url(/assets/fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Manrope";src:url(/assets/fonts/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--red:#E21E34;--hot:#FF3D5E;--ink:#0B0B0C;--i2:#131315;--i3:#18181B;--line:#242428;--g5:#9B9BA3;--g4:#B9B9C0;--g6:#6F6F76;--ok:#3DDC84}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--ink);color:#ECECEE;font:15px/1.55 Manrope,system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",Manrope,sans-serif;letter-spacing:-.02em;margin:0}
+a{color:var(--hot)}
+button,input,select{font:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#gate{min-height:100vh;display:grid;place-items:center;padding:20px}
+#gate form{width:100%;max-width:380px;background:var(--i2);border:1px solid var(--line);border-radius:24px;padding:28px}
+#gate h1{font-size:28px;margin:0 0 6px}#gate p{color:var(--g5);margin:0 0 18px}
+#gate input{width:100%;background:var(--ink);border:1px solid var(--line);color:#fff;border-radius:14px;padding:13px 14px;font-size:16px;outline:none}
+#gate input:focus{border-color:var(--red)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:#fff;cursor:pointer;font-weight:600;text-decoration:none}
+.btn:hover{border-color:var(--g5)}.btn.red{background:var(--red);border-color:var(--red)}.btn.red:hover{background:var(--hot)}
+.btn:focus-visible,input:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+#gate .btn{width:100%;margin-top:12px}#gerr{color:var(--hot);font-size:14px;min-height:20px;margin-top:10px}
+</style>
+<div id="gate"><form>
+  <h1>Site stats<span style="color:var(--red)">.</span></h1>
+  <p>Private dashboard for sktdesign. Enter your stats key.</p>
+  <input id="key" type="password" autocomplete="current-password" placeholder="Stats key" aria-label="Stats key" required>
+  <button class="btn red" type="submit">Open dashboard</button>
+  <div id="gerr" role="alert"></div>
+</form></div>
+
+<div id="app" hidden>
+<style>
+header.top{position:sticky;top:0;z-index:5;background:rgba(11,11,12,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:14px}
+header.top h1{font-size:22px;margin-right:auto}header.top h1 span{color:var(--red)}
+.seg{display:flex;background:var(--i2);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;color:var(--g5);padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:600;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+#upd{color:var(--g6);font-size:13px}
+.hero{padding:36px 0 8px}
+.hero h2{font-size:clamp(30px,4.6vw,50px);line-height:1.05;max-width:900px}
+.hero h2 b{color:var(--red);font-weight:inherit}
+.hero p{color:var(--g5);margin:10px 0 0}
+</style>
+<header class="top"><div class="wrap">
+  <h1>SKT stats<span>.</span></h1>
+  <div class="seg" role="group" aria-label="Date range"><button data-d="1">Today</button><button data-d="7">7 days</button><button data-d="30" aria-pressed="true">30 days</button><button data-d="90">90 days</button></div>
+  <span id="upd"></span>
+  <button class="btn" id="refresh" type="button">Refresh</button>
+  <button class="btn" id="logout" type="button">Lock</button>
+</div></header>
+<main class="wrap">
+<section class="hero"><h2 id="headline">Loading…</h2><p id="sub"></p></section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:24px 0}
+.kpi{background:var(--i2);border:1px solid var(--line);border-radius:20px;padding:18px}
+.kpi small{display:block;color:var(--g5);font-size:13px}
+.kpi b{display:block;font:700 clamp(30px,3.4vw,40px)/1.1 "Bricolage Grotesque",sans-serif;margin:6px 0 2px}
+.kpi span{color:var(--g6);font-size:12.5px}
+.kpi.hl{background:linear-gradient(150deg,#3a0d16,var(--i2) 70%);border-color:#4a1520}
+.kpi.hl b{color:var(--hot)}
+</style>
+<section class="kpis" id="kpis"></section>
+
+<style>
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--i2);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:12px}
+.card h3{font-size:18px;margin-bottom:4px}.card .note{color:var(--g6);font-size:13px;margin:0 0 14px}
+#chart{display:flex;align-items:flex-end;gap:3px;height:220px;padding-top:10px;border-bottom:1px solid var(--line)}
+#chart .c{flex:1;height:100%;display:flex;align-items:flex-end;position:relative;cursor:default}
+#chart .c i{display:block;width:100%;border-radius:4px 4px 0 0;background:#3a1a20;position:relative}
+#chart .c i em{position:absolute;left:0;right:0;bottom:0;background:var(--red);border-radius:4px 4px 0 0}
+#chart .c:hover i{background:#55222b}
+#chart .c .tip{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#fff;color:var(--ink);padding:6px 9px;border-radius:9px;font-size:12px;white-space:nowrap;z-index:3}
+#chart .c:hover .tip{display:block}
+.axis{display:flex;justify-content:space-between;color:var(--g6);font-size:12px;margin-top:6px}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--g5);margin-top:10px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cons .bar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:var(--line);margin:12px 0}
+.cons .bar span{display:block;height:100%}
+.cons .rows div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.cons .rows b{font-family:"Bricolage Grotesque",sans-serif;font-size:20px}
+</style>
+<section class="grid2">
+  <div class="card"><h3>Visits per day</h3><p class="note">All page views, and how many of those visitors accepted cookies</p>
+    <div id="chart"></div><div class="axis"><span id="ax1"></span><span id="ax2"></span></div>
+    <div class="legend"><span><i style="background:#3a1a20"></i>Page views</span><span><i style="background:var(--red)"></i>Unique visitors (accepted)</span></div>
+  </div>
+  <div class="card cons"><h3>Cookie choices</h3><p class="note">Every Accept and Reject click on the banner</p>
+    <div class="bar" id="cbar"></div><div class="rows" id="crows"></div>
+  </div>
+</section>
+
+<style>
+.lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.list .r{position:relative;display:flex;justify-content:space-between;gap:10px;padding:8px 10px;margin:3px 0;border-radius:9px;overflow:hidden;font-size:14px}
+.list .r i{position:absolute;inset:0 auto 0 0;background:rgba(226,30,52,.14);border-radius:9px}
+.list .r span{position:relative;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list .r b{position:relative;font-variant-numeric:tabular-nums}
+.empty{color:var(--g6);font-size:14px;padding:8px 0}
+</style>
+<section class="lists" id="lists"></section>
+
+<style>
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--g5);font-weight:600;white-space:nowrap}
+td small{color:var(--g6)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;background:#2a1116;color:var(--hot);font-size:12.5px;white-space:nowrap}
+.cardhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:left;width:6.5em;margin-inline-start:-7em;color:var(--g6)}.stack td:empty{display:none}}
+#unans li{padding:8px 0;border-bottom:1px solid var(--line);list-style:none;display:flex;justify-content:space-between;gap:12px}
+#unans{padding:0;margin:0}#unans small{color:var(--g6);white-space:nowrap}
+footer{color:var(--g6);font-size:13px;padding:24px 0 48px}
+</style>
+<section class="card" style="margin-top:12px">
+  <div class="cardhead"><div><h3>Leads from the chatbot</h3><p class="note">Project briefs visitors sent through the SKT Assistant</p></div><button class="btn" id="csv" type="button">Download CSV</button></div>
+  <div class="tbl"><table class="stack"><thead><tr><th>When</th><th>Name</th><th>Contact</th><th>Project</th><th>Budget</th><th>Timeline</th><th>Details</th><th>From</th></tr></thead><tbody id="leads"></tbody></table></div>
+</section>
+<section class="card">
+  <h3>Questions the chatbot couldn't answer</h3><p class="note">Add answers for common ones in assets/skt-assistant.js</p>
+  <ul id="unans"></ul>
+</section>
+<footer>Unique visitors are counted only for people who accept cookies. Page views include everyone, without cookies for those who reject. Times are in IST.</footer>
+</main>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = n => (n || 0).toLocaleString("en-IN");
+let KEY = "", DAYS = 30, DATA = null, timer = null;
+try { KEY = sessionStorage.getItem("skt_stats_key") || localStorage.getItem("skt_stats_key") || ""; } catch (e) {}
+
+async function load() {
+  $("#upd").textContent = "Updating…";
+  let r;
+  try { r = await fetch("/api/stats?days=" + DAYS, { headers: { authorization: "Bearer " + KEY }, cache: "no-store" }); }
+  catch (e) { $("#upd").textContent = "Offline"; return false; }
+  if (r.status === 401) { lock("Wrong key, try again."); return false; }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { lock(j.error || "Couldn't load stats (" + r.status + ")."); return false; }
+  DATA = j; render(j);
+  $("#upd").textContent = "Updated " + new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+  return true;
+}
+
+function lock(msg) {
+  clearInterval(timer); $("#app").hidden = true; $("#gate").hidden = false; $("#gerr").textContent = msg || "";
+  try { sessionStorage.removeItem("skt_stats_key"); localStorage.removeItem("skt_stats_key"); } catch (e) {}
+}
+
+function render(j) {
+  const T = j.totals, cons = T.accepted + T.rejected, rate = cons ? Math.round(T.accepted / cons * 100) : 0;
+  const label = DAYS === 1 ? "today" : "in the last " + DAYS + " days";
+  $("#headline").innerHTML = "<b>" + fmt(T.pv) + "</b> page views " + esc(label) + (T.leads ? ", and <b>" + fmt(T.leads) + "</b> new lead" + (T.leads > 1 ? "s" : "") : "");
+  $("#sub").textContent = cons ? rate + "% of visitors who chose accepted cookies." : "No cookie choices recorded yet.";
+  const mins = T.avgSec ? Math.floor(T.avgSec / 60) + "m " + (T.avgSec % 60) + "s" : "–";
+  const k = [
+    ["Unique visitors", fmt(T.uv), fmt(T.nv) + " new · accepted cookies", 1],
+    ["Page views", fmt(T.pv), fmt(T.apv) + " anonymous (no cookies)"],
+    ["Sessions", fmt(T.sessions), "accepted visitors"],
+    ["Avg. time on page", mins, "accepted visitors"],
+    ["Chat opened", fmt(T.chatOpen), fmt(T.chatMsg) + " started chatting"],
+    ["Leads", fmt(T.leads), "project briefs sent", 1]
+  ];
+  $("#kpis").innerHTML = k.map(x => `<div class="kpi${x[3] ? " hl" : ""}"><small>${x[0]}</small><b>${x[1]}</b><span>${x[2]}</span></div>`).join("");
+
+  const max = Math.max(1, ...j.series.map(d => d.pv));
+  $("#chart").innerHTML = j.series.map(d => {
+    const h = d.pv / max * 100, u = d.pv ? Math.min(100, d.uv / d.pv * 100) : 0;
+    const day = new Date(d.date + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+    return `<div class="c"><i style="height:${Math.max(h, d.pv ? 2 : .5)}%"><em style="height:${u}%"></em></i><span class="tip">${day}: ${d.pv} views · ${d.uv} visitors${d.leads ? " · " + d.leads + " leads" : ""}</span></div>`;
+  }).join("");
+  const dl = d => new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  $("#ax1").textContent = dl(j.series[0].date); $("#ax2").textContent = dl(j.series[j.series.length - 1].date);
+
+  const pa = cons ? T.accepted / cons * 100 : 0;
+  $("#cbar").innerHTML = cons ? `<span style="width:${pa}%;background:var(--ok)"></span><span style="width:${100 - pa}%;background:var(--red)"></span>` : "";
+  $("#crows").innerHTML = `<div><span>✅ Accepted</span><b>${fmt(T.accepted)}</b></div><div><span>❌ Rejected</span><b>${fmt(T.rejected)}</b></div><div><span>⚙️ Used preferences</span><b>${fmt(T.custom)}</b></div><div><span>Acceptance rate</span><b>${rate}%</b></div>`;
+
+  const L = [["Top pages", "pages"], ["Where visitors came from", "refs"], ["Countries", "countries"], ["Devices", "devices"], ["Browsers", "browsers"], ["Campaigns (UTM)", "sources"]];
+  $("#lists").innerHTML = L.map(([t, key]) => {
+    const rows = j.top[key] || [], m = Math.max(1, ...rows.map(r => r[1]));
+    return `<div class="card list"><h3>${t}</h3>${rows.length ? rows.map(([n, v]) => `<div class="r"><i style="width:${v / m * 100}%"></i><span title="${esc(n)}">${esc(n)}</span><b>${fmt(v)}</b></div>`).join("") : '<div class="empty">No data yet</div>'}</div>`;
+  }).join("");
+
+  const when = ts => new Date(ts).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" });
+  const contactLink = c => /@/.test(c) ? `<a href="mailto:${esc(c)}">${esc(c)}</a>` : `<a href="https://wa.me/${esc(c.replace(/\D/g, ""))}" target="_blank" rel="noopener">${esc(c)}</a>`;
+  $("#leads").innerHTML = j.leads.length ? j.leads.map(l => `<tr><td data-l="When">${when(l.ts)}</td><td data-l="Name"><b>${esc(l.name)}</b></td><td data-l="Contact">${contactLink(l.contact)}</td><td data-l="Project"><span class="pill">${esc(l.type)}</span></td><td data-l="Budget">${esc(l.budget)}</td><td data-l="Timeline">${esc(l.timeline)}</td><td data-l="Details">${esc(l.details)}</td><td data-l="From">${esc([l.city, l.country].filter(Boolean).join(", "))}<br><small>${esc(l.page)}</small></td></tr>`).join("") : '<tr><td colspan="8" class="empty">No leads yet. They appear here when someone sends a brief in the chatbot.</td></tr>';
+
+  $("#unans").innerHTML = j.unanswered.length ? j.unanswered.map(u => `<li><span>“${esc(u.q)}”</span><small>${when(u.ts)}</small></li>`).join("") : '<li class="empty">Nothing yet, the bot is handling everything.</li>';
+}
+
+$("#gate form").addEventListener("submit", async e => {
+  e.preventDefault(); KEY = $("#key").value.trim(); $("#gerr").textContent = "";
+  if (await open()) { try { localStorage.setItem("skt_stats_key", KEY); } catch (x) {} }
+});
+async function open() {
+  $("#gate").hidden = true; $("#app").hidden = false;
+  const ok = await load();
+  if (ok) { clearInterval(timer); timer = setInterval(load, 60000); }
+  return ok;
+}
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b)); DAYS = +b.dataset.d; load();
+}));
+$("#refresh").addEventListener("click", load);
+$("#logout").addEventListener("click", () => { KEY = ""; lock(""); $("#key").value = ""; });
+$("#csv").addEventListener("click", () => {
+  if (!DATA || !DATA.leads.length) return;
+  const cols = ["ts", "name", "contact", "type", "budget", "timeline", "details", "city", "country", "page"];
+  const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  const rows = [cols.join(",")].concat(DATA.leads.map(l => cols.map(c => q(c === "ts" ? new Date(l.ts).toISOString() : l[c])).join(",")));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" })); a.download = "skt-leads.csv"; a.click();
+});
+if (KEY) open();
+}
+</script>
+</body>
+</html>
