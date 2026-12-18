@@ -1,0 +1,7 @@
+{
+  "cleanUrls": false,
+  "redirects": [
+    { "source": "/projects", "destination": "/work.html", "permanent": true },
+    { "source": "/project-details.html", "destination": "/work.html", "permanent": true }
+  ]
+}
